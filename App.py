@@ -14,8 +14,8 @@ class App:
         self.board_matrix = np.zeros((4,4), dtype = Class.Tile)
 
         self.action = Class.Action()
-        #self.board_matrix[0,0] = Class.Tile(2)
-        self.board_matrix[0,1] = Class.Tile(2)
+        self.board_matrix[2,0] = Class.Tile(2)
+        self.board_matrix[2,1] = Class.Tile(2)
 
         pyxel.run(self.update, self.draw)
 
@@ -25,28 +25,26 @@ class App:
 
 
     def update(self):
-        for ligne, colonne in np.ndindex(self.board_matrix.shape):
-            if isinstance(self.board_matrix[ligne, colonne], Class.Tile):
-                self.board_matrix[ligne, colonne].update(ligne, colonne, self.board_matrix[ligne, colonne].value)
+        for colonne, ligne in np.ndindex(self.board_matrix.shape):
+            if isinstance(self.board_matrix[colonne, ligne], Class.Tile):
+                self.board_matrix[colonne, ligne].update(colonne, ligne, self.board_matrix[colonne, ligne].value)
 
         if self.action.set_action():
 
             if self.action.get_action() == "up":
-                for ligne, colonne in np.ndindex(self.board_matrix.shape):
-                    if self.board_matrix[ligne, colonne] == 0:
+                for colonne, ligne in np.ndindex(self.board_matrix.shape):
+                    if self.board_matrix[colonne, ligne] == 0:
                         for i in range(3-ligne):
-                            if isinstance(self.board_matrix[i+1, colonne], Class.Tile):
-                                print(True)
-                                self.board_matrix[ligne, colonne] = self.board_matrix[i+1, colonne]
-                                self.board_matrix[i+1, colonne] = None
+                            if isinstance(self.board_matrix[colonne, i+1], Class.Tile):
+                                self.board_matrix[colonne, ligne] = self.board_matrix[colonne, i+1]
+                                self.board_matrix[colonne, i+1] = None
                                 break
-                    elif isinstance(self.board_matrix[ligne, colonne], Class.Tile):
+                    elif isinstance(self.board_matrix[colonne, ligne], Class.Tile):
                         for i in range(3-ligne):
                             if isinstance(self.board_matrix[i+1, colonne], Class.Tile):
-                                print(True)
-                                if self.board_matrix[ligne, colonne].value == self.board_matrix[i+1, colonne].value:
-                                    self.board_matrix[ligne, colonne] = Class.Tile(self.board_matrix[ligne, colonne].value * 2)
-                                    self.board_matrix[i+1, colonne] = None
+                                if self.board_matrix[colonne, ligne].value == self.board_matrix[colonne, i+1].value:
+                                    self.board_matrix[colonne, ligne] = Class.Tile(self.board_matrix[colonne, ligne].value * 2)
+                                    self.board_matrix[colonne, i+1] = None
                                     break
                     
             elif self.action.get_action() == "down":
@@ -68,8 +66,8 @@ class App:
             for separator in separator_row:
                 separator.draw()
 
-        for ligne, colonne in np.ndindex(self.board_matrix.shape):
-            if isinstance(self.board_matrix[ligne, colonne], Class.Tile):
-                self.board_matrix[ligne, colonne].draw()
+        for colonne, ligne in np.ndindex(self.board_matrix.shape):
+            if isinstance(self.board_matrix[colonne, ligne], Class.Tile):
+                self.board_matrix[colonne, ligne].draw()
 
 App()
