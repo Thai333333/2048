@@ -1,4 +1,5 @@
 import pyxel
+import Police
 
 class Action:
     def __init__(self) -> None:
@@ -65,6 +66,7 @@ class Tile:
         self.value = value
         self.x = 0
         self.y = 0
+        self.texte = None
 
         self.colors = {
         2: 6,
@@ -94,6 +96,8 @@ class Tile:
         self.x = 48 + 40 * self.index_x
         self.y = 48 + 40 * self.index_y
         self.color = self.colors.get(value, 0)
+        self.texte = Police.PoliceBitmap(self.x + 12, self.y + 8, str(self.value), 0, 2)
 
     def draw(self) -> None:
         pyxel.rect(self.x, self.y, 34, 34, self.color)
+        self.texte.draw()

@@ -1,6 +1,7 @@
 import pyxel
 import random
 import Class
+import Police
 import numpy as np
 
 class App:
@@ -14,7 +15,7 @@ class App:
         self.board_matrix = np.zeros((4,4), dtype = Class.Tile)
 
         self.action = Class.Action()
-        self.board_matrix[2,0] = Class.Tile(2)
+        self.board_matrix[2,0] = Class.Tile(4)
         self.board_matrix[2,1] = Class.Tile(2)
 
         pyxel.run(self.update, self.draw)
@@ -25,10 +26,6 @@ class App:
 
 
     def update(self):
-        for colonne, ligne in np.ndindex(self.board_matrix.shape):
-            if isinstance(self.board_matrix[colonne, ligne], Class.Tile):
-                self.board_matrix[colonne, ligne].update(colonne, ligne, self.board_matrix[colonne, ligne].value)
-
         if self.action.set_action():
 
             if self.action.get_action() == "up":
@@ -41,18 +38,22 @@ class App:
                                 break
                     elif isinstance(self.board_matrix[colonne, ligne], Class.Tile):
                         for i in range(3-ligne):
-                            if isinstance(self.board_matrix[i+1, colonne], Class.Tile):
+                            if isinstance(self.board_matrix[colonne, i+1], Class.Tile):
                                 if self.board_matrix[colonne, ligne].value == self.board_matrix[colonne, i+1].value:
                                     self.board_matrix[colonne, ligne] = Class.Tile(self.board_matrix[colonne, ligne].value * 2)
                                     self.board_matrix[colonne, i+1] = None
                                     break
                     
             elif self.action.get_action() == "down":
-                pass   
+                pass
             elif self.action.get_action() == "left":
                 pass
             elif self.action.get_action() == "right":
                 pass
+
+        for colonne, ligne in np.ndindex(self.board_matrix.shape):
+            if isinstance(self.board_matrix[colonne, ligne], Class.Tile):
+                self.board_matrix[colonne, ligne].update(colonne, ligne, self.board_matrix[colonne, ligne].value)
 
     def draw(self):
         pyxel.cls(15)
