@@ -98,6 +98,9 @@ class Tile:
         self.color = self.colors.get(value, 0)
         self.texte = Police.PoliceBitmap(self.x + 12, self.y + 8, str(self.value), 0, 2)
 
+    def up(self,):
+        pass
+
     def draw(self) -> None:
         pyxel.rect(self.x, self.y, 34, 34, self.color)
         self.texte.draw()
