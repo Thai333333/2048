@@ -15,9 +15,13 @@ class App:
         self.board_matrix = np.zeros((4,4), dtype = Class.Tile)
 
         self.action = Class.Action()
+        '''
+        utilisé pour le test du code (temporaire)
         self.board_matrix[2,2] = Class.Tile(4)
         self.board_matrix[2,1] = Class.Tile(2)
-
+        '''
+        # De même qu'au dessus
+        self.new_game()
         pyxel.run(self.update, self.draw)
 
     def new_game(self):
@@ -61,23 +65,44 @@ class App:
                                         self.board_matrix[column, line] = Class.Tile(self.board_matrix[column, line].value * 2)
                                         self.board_matrix[column, i-1] = 0
                                     break
+
             elif self.action.get_action() == "left":
                 for column in range(0,4):
                     for line in range(0,4):
                         if self.board_matrix[column, line] == 0:
-                            for i in range(line, 3):
+                            for i in range(column, 3):
                                 if isinstance(self.board_matrix[i+1, line], Class.Tile):
                                     self.board_matrix[column, line] = self.board_matrix[i+1, line]
                                     self.board_matrix[i+1, line] = 0
                                     break
                         if isinstance(self.board_matrix[column, line], Class.Tile):
-                            for i in range(line, 3):
+                            for i in range(column, 3):
                                 if isinstance(self.board_matrix[i+1, line], Class.Tile):
                                     if self.board_matrix[column, line].value == self.board_matrix[i+1, line].value:
                                         self.board_matrix[column, line] = Class.Tile(self.board_matrix[column, line].value * 2)
                                         self.board_matrix[i+1, line] = 0
             elif self.action.get_action() == "right":
-                pass
+                for column in range(3, -1, -1):
+                    for line in range(3, -1, -1):
+                        if self.board_matrix[column, line] == 0:
+                            for i in range(column, 0, -1):
+                                if isinstance(self.board_matrix[i-1, line], Class.Tile):
+                                    self.board_matrix[column, line] = self.board_matrix[i-1, line]
+                                    self.board_matrix[i-1, line] = 0
+                                    break
+                        if isinstance(self.board_matrix[column, line], Class.Tile):
+                            for i in range(column, 0, -1):
+                                if isinstance(self.board_matrix[i-1, line], Class.Tile):
+                                    if self.board_matrix[column, line].value == self.board_matrix[i-1, line].value:
+                                        self.board_matrix[column, line] = Class.Tile(self.board_matrix[column, line].value * 2)
+                                        self.board_matrix[i-1, line] = 0
+
+            (self.random_column, self.random_line) = (random.randint(0,3), random.randint(0,3))
+            while self.board_matrix[self.random_column, self.random_line] != 0 : 
+                """and (np.any(self.board_matrix == 0)))"""
+                (self.random_column, self.random_line) = (random.randint(0,3), random.randint(0,3))
+            self.board_matrix[self.random_column, self.random_line] = Class.Tile(random.choices([2, 4], weights = [75, 25], k = 1)[0])
+                
 
         for column, line in np.ndindex(self.board_matrix.shape):
             if isinstance(self.board_matrix[column, line], Class.Tile):

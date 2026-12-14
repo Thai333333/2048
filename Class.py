@@ -88,7 +88,7 @@ class Tile:
         131072: 14,
     }
 
-    def update(self, index_x, index_y,value: int) -> None:
+    def update(self, index_x, index_y, value: int) -> None:
         self.index_x = index_x
         self.index_y = index_y
         self.value = value
