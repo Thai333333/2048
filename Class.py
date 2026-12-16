@@ -1,5 +1,7 @@
 import pyxel
 import Police
+import numpy as np
+import random
 
 class Action:
     def __init__(self) -> None:
@@ -64,28 +66,29 @@ class Board:
 class Tile:
     def __init__(self, value = None) -> None:
         self.value = value
+        self.size = 1
         self.x = 0
         self.y = 0
         self.texte = None
 
         self.colors = {
-        2: 6,
-        4: 7,
-        8: 9,
-        16: 10,
-        32: 11,
-        64: 12,
-        128: 14,
-        256: 13,
-        512: 15,
-        1024: 3,
-        2048: 8,
-        4096: 5,
-        8192: 1,
-        16384: 2,
-        32768: 4,
-        65536: 6,
-        131072: 14,
+        2: (6,1),
+        4: (7,1),
+        8: (9,1),
+        16: (10,2),
+        32: (11,2),
+        64: (12,2),
+        128: (14,3),
+        256: (13,3),
+        512: (15,3),
+        1024: (3,4),
+        2048: (8,4),
+        4096: (5,4),
+        8192: (1,5),
+        16384: (2,5),
+        32768: (4,5),
+        65536: (6,5),
+        131072: (14,6),
     }
 
     def update(self, index_x, index_y, value: int) -> None:
@@ -95,8 +98,17 @@ class Tile:
 
         self.x = 48 + 40 * self.index_x
         self.y = 48 + 40 * self.index_y
-        self.color = self.colors.get(value, 0)
-        self.texte = Police.PoliceBitmap(self.x + 12, self.y + 8, str(self.value), 0, 2)
+        self.color, self.size = self.colors.get(value, 0)
+        
+
+        if self.size == 1:
+            self.texte = Police.PoliceBitmap(self.x + 12, self.y + 8, str(self.value), 0, 2)
+        elif self.size == 2:
+            self.texte = Police.PoliceBitmap(self.x + 3, self.y + 8, str(self.value), 0, 2)
+        elif self.size == 3:
+            self.texte = Police.PoliceBitmap(self.x + 2, self.y + 10, str(self.value), 0, 1)
+        elif self.size == 4:
+            self.texte = Police.PoliceBitmap(self.x + 1, self.y + 10, str(self.value), 0, 1)
 
     def up(self,):
         pass
@@ -104,3 +116,42 @@ class Tile:
     def draw(self) -> None:
         pyxel.rect(self.x, self.y, 34, 34, self.color)
         self.texte.draw()
+
+class Matrix:
+    def __init__(self):
+        self.matrix = np.zeros((4,4), dtype = Tile)
+        self.matrix[random.randint(0,3), random.randint(0,3)] = Tile(random.choice([2,4]))
+        self.matrix_operation = self.matrix
+
+    def move(self, action):
+        # Rotation de la matrice pour le calcul
+        if action == "left":
+            self.matrix = np.rot90(self.matrix, k = 1)
+        if action == "right":
+            self.matrix = np.rot90(self.matrix, k = -1)
+        if action == "down":
+            self.matrix = np.rot90(self.matrix, k = 2)
+
+        # Calcul de déplacement et de fusion
+        for column, line in np.ndindex(self.matrix.shape):
+            if self.matrix[column, line] == 0:
+                for i in range(line,3):
+                    if isinstance(self.matrix[column, i+1], Tile):
+                        self.matrix[column, line] = self.matrix[column, i+1]
+                        self.matrix[column, i+1] = 0
+                        break
+            if isinstance(self.matrix[column, line], Tile):
+                for i in range(line,3):
+                    if isinstance(self.matrix[column, i+1], Tile):
+                        if self.matrix[column, line].value == self.matrix[column, i+1].value:
+                            self.matrix[column, line] = Tile(self.matrix[column, line].value * 2)
+                            self.matrix[column, i+1] = 0
+                        break
+
+        # rétablissement
+        if action == "left":
+            self.matrix = np.rot90(self.matrix, k = -1)
+        if action == "right":
+            self.matrix = np.rot90(self.matrix, k = 1)
+        if action == "down":
+            self.matrix = np.rot90(self.matrix, k = -2)
