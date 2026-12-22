@@ -109,21 +109,27 @@ class Tile:
             self.texte = Police.PoliceBitmap(self.x + 2, self.y + 10, str(self.value), 0, 1)
         elif self.size == 4:
             self.texte = Police.PoliceBitmap(self.x + 1, self.y + 10, str(self.value), 0, 1)
+        elif self.size == 5:
+            self.texte = Police.PoliceBitmap(self.x, self.y, str(self.value), 0, 1, taille=10)
+        elif self.size == 6:
+            self.texte = Police.PoliceBitmap(self.x, self.y, str(self.value), 0, 1, taille=8)
 
-    def up(self,):
-        pass
+        if self.size >= 5:
+            largeur_texte = sum(self.texte.glyphes[caractere][4] for caractere in str(self.value))
+            self.texte.position_x = self.x + (34 - largeur_texte) // 2
+            self.texte.position_y = self.y + (34 - self.texte.hauteur_ligne) // 2
 
     def draw(self) -> None:
         pyxel.rect(self.x, self.y, 34, 34, self.color)
         self.texte.draw()
 
 class Matrix:
-    def __init__(self):
+    def __init__(self) -> None:
         self.matrix = np.zeros((4,4), dtype = Tile)
         self.matrix[random.randint(0,3), random.randint(0,3)] = Tile(random.choice([2,4]))
         self.matrix_operation = self.matrix
 
-    def move(self, action):
+    def move(self, action) -> None:
         # Rotation de la matrice pour le calcul
         if action == "left":
             self.matrix = np.rot90(self.matrix, k = 1)
@@ -148,10 +154,26 @@ class Matrix:
                             self.matrix[column, i+1] = 0
                         break
 
-        # rétablissement
+        # Rétablissement de la matrice
         if action == "left":
             self.matrix = np.rot90(self.matrix, k = -1)
         if action == "right":
             self.matrix = np.rot90(self.matrix, k = 1)
         if action == "down":
             self.matrix = np.rot90(self.matrix, k = -2)
+
+    def update_tiles(self) -> None:
+        for column, line in np.ndindex(self.matrix.shape):
+            if isinstance(self.matrix[column, line], Tile):
+                self.matrix[column, line].update(column, line, self.matrix[column, line].value)
+
+    def is_playable(self) -> bool:
+        if not np.any(self.matrix == 0):
+            for column, line in np.ndindex(self.matrix.shape):
+                if isinstance(self.matrix[column, line], Tile):
+                    if isinstance(self.matrix[column + 1, line], Tile):
+                        if self.matrix[column, line].value == self.matrix[column + 1, line].value:
+                            break
+                    if isinstance(self.matrix[column, line + 1], Tile):
+                        if self.matrix[column, line].value == self.matrix[column, line + 1].value:
+                            break

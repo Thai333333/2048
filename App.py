@@ -22,6 +22,8 @@ class App:
         '''
         # De même qu'au dessus
         self.new_game()
+
+        self.board_matrix.update_tiles()
         pyxel.run(self.update, self.draw)
 
     def new_game(self):
@@ -32,19 +34,19 @@ class App:
 
         # Récupère l'action d'un joueur
         if self.action.set_action():
+            # Calcul des nouvelles positions
             self.board_matrix.move(self.action.get_action())
+
 
             (self.random_column, self.random_line) = (random.randint(0,3), random.randint(0,3))
             while self.board_matrix.matrix[self.random_column, self.random_line] != 0 : 
                 """and (np.any(self.board_matrix == 0)))"""
                 (self.random_column, self.random_line) = (random.randint(0,3), random.randint(0,3))
             self.board_matrix.matrix[self.random_column, self.random_line] = Class.Tile(random.choices([2, 4], weights = [80, 20], k = 1)[0])
+
+            self.board_matrix.update_tiles()
+
                 
-
-        for column, line in np.ndindex(self.board_matrix.matrix.shape):
-            if isinstance(self.board_matrix.matrix[column, line], Class.Tile):
-                self.board_matrix.matrix[column, line].update(column, line, self.board_matrix.matrix[column, line].value)
-
     def draw(self):
         pyxel.cls(15)
         pyxel.mouse(True)
